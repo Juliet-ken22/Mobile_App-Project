@@ -59,7 +59,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ),
         title: const Text(
-          'Creator Hub',
+          '',
           style: TextStyle(
             color: Colors.white,
             fontSize: 16,
@@ -77,6 +77,27 @@ class _LoginScreenState extends State<LoginScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 32),
+
+
+                // Add this inside your Column in the body, at the top before SizedBox(height: 32):
+
+// ── Creova Logo ───────────────────────────────
+          Center(
+            child: Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Image.asset(
+                'assets/images/creova_logo.png', // replace with your logo path
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
 
                 // Heading
                 const Text(

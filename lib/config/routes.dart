@@ -6,6 +6,8 @@ import '../features/auth/screens/register_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 import '../features/posts/screens/create_post_screen.dart';
 import '../features/subscription/screens/subscription_screen.dart';
+import '../features/analytics/screens/analytics_screen.dart';
+import '../features/profile/screens/profile_screen.dart';
 
 final GoRouter router = GoRouter(
   initialLocation: '/splash',
@@ -43,6 +45,14 @@ final GoRouter router = GoRouter(
     GoRoute(
      path: '/subscription',
      builder: (context, state) => const SubscriptionScreen(),
+),
+    GoRoute(
+     path: '/analytics',
+     builder: (context, state) => const AnalyticsScreen(),
+),
+    GoRoute(
+     path: '/profile',
+     builder: (context, state) => const ProfileScreen(),
 ),
   ],
 );

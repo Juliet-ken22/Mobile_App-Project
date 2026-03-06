@@ -24,12 +24,12 @@ class _SplashScreenState extends State<SplashScreen>
     super.initState();
     _animationController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1500),
+      duration: const Duration(milliseconds: 1200),
     );
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeIn),
     );
-    _scaleAnimation = Tween<double>(begin: 0.8, end: 1.0).animate(
+    _scaleAnimation = Tween<double>(begin: 0.85, end: 1.0).animate(
       CurvedAnimation(parent: _animationController, curve: Curves.easeOutBack),
     );
     _animationController.forward();
@@ -73,163 +73,152 @@ class _SplashScreenState extends State<SplashScreen>
       body: SafeArea(
         child: FadeTransition(
           opacity: _fadeAnimation,
-          child: SingleChildScrollView(
-            physics: const NeverScrollableScrollPhysics(),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: MediaQuery.of(context).size.height -
-                             MediaQuery.of(context).padding.top -
-                             MediaQuery.of(context).padding.bottom,
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center, 
-                children: [
-                  const Spacer(), 
-
-                  ScaleTransition(
+          child: Column(
+            children: [
+              // ── Logo area — takes all space ───────────────────────────
+              Expanded(
+                child: Center(
+                  child: ScaleTransition(
                     scale: _scaleAnimation,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Logo Container - Reduced size slightly
+                        // Rounded square logo with LIGHT purple background
+                        // so the Creova logo stands out clearly
                         Container(
-                          width: 120, // ✅ Reduced from 140
+                          width: 120,
                           height: 120,
                           decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: RadialGradient(
-                              colors: [
-                                _kPurple.withValues(alpha: 0.18),
-                                Colors.transparent,
-                              ],
-                            ),
+                            color: _kPurple, // solid purple bg like screenshot
+                            borderRadius: BorderRadius.circular(28),
+                            boxShadow: [
+                              BoxShadow(
+                                color: _kPurple.withValues(alpha: 0.45),
+                                blurRadius: 32,
+                                spreadRadius: 4,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
                           ),
-                          child: Center(
+                          
+                          child: Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                            ),
                             child: Image.asset(
                               'assets/images/creova_logo.png',
-                              width: 80, // ✅ Reduced from 90
-                              height: 80,
+                              width: 68,
+                              height: 68,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => Container(
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  color: _kPurple,
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                child: const Icon(
-                                  Icons.hub_rounded,
-                                  color: Colors.white,
-                                  size: 40, // ✅ Reduced from 48
-                                ),
-                              ),
                             ),
                           ),
                         ),
 
-                        const SizedBox(height: 20),
+                        const SizedBox(height: 28),
 
+                        // App name
                         const Text(
-                          'Creova',
+                          '',
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 28, // ✅ Reduced from 32
+                            fontSize: 32,
                             fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
+                            letterSpacing: 0.3,
                           ),
                         ),
 
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 10),
 
+                        // Tagline
                         const Text(
                           "UGANDA'S CREATIVE PULSE",
                           style: TextStyle(
                             color: _kPurple,
-                            fontSize: 10, // ✅ Reduced slightly
+                            fontSize: 12,
                             fontWeight: FontWeight.w600,
-                            letterSpacing: 2.5,
+                            letterSpacing: 2.8,
                           ),
                         ),
                       ],
                     ),
                   ),
-
-                  const Spacer(flex: 2), 
-
-                  // Footer Section
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(28, 0, 28, 36),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'INITIALIZING',
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.45),
-                                fontSize: 10,
-                                letterSpacing: 1.8,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                            Text(
-                              '${(_progress * 100).toInt()}%',
-                              style: const TextStyle(
-                                color: _kPurple,
-                                fontSize: 10,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        const SizedBox(height: 8),
-
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: _progress,
-                            backgroundColor: Colors.white.withValues(alpha: 0.08),
-                            valueColor:
-                                const AlwaysStoppedAnimation<Color>(_kPurple),
-                            minHeight: 4,
-                          ),
-                        ),
-
-                        const SizedBox(height: 20),
-
-                        RichText(
-                          text: TextSpan(
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.35),
-                              fontSize: 12,
-                            ),
-                            children: const [
-                              TextSpan(text: 'Powered by '),
-                              TextSpan(
-                                text: 'Flutter',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600),
-                              ),
-                              TextSpan(text: ' & '),
-                              TextSpan(
-                                text: 'Laravel',
-                                style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
               ),
-            ),
+
+              // ── Bottom progress ───────────────────────────────────────
+              Padding(
+                padding: const EdgeInsets.fromLTRB(28, 0, 28, 40),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'INITIALIZING',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.4),
+                            fontSize: 10,
+                            letterSpacing: 2.0,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        Text(
+                          '${(_progress * 100).toInt()}%',
+                          style: const TextStyle(
+                            color: _kPurple,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: _progress,
+                        backgroundColor: Colors.white.withValues(alpha: 0.08),
+                        valueColor:
+                            const AlwaysStoppedAnimation<Color>(_kPurple),
+                        minHeight: 4,
+                      ),
+                    ),
+
+                    const SizedBox(height: 22),
+
+                    RichText(
+                      text: TextSpan(
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.35),
+                          fontSize: 13,
+                        ),
+                        children: const [
+                          TextSpan(text: 'Powered by '),
+                          TextSpan(
+                            text: 'Flutter',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600),
+                          ),
+                          TextSpan(text: ' & '),
+                          TextSpan(
+                            text: 'Laravel',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),

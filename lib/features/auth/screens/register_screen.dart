@@ -108,6 +108,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 const SizedBox(height: 28),
 
+                // Add this inside your Column in the body, at the top before SizedBox(height: 28):
+
+// ── Creova Logo ───────────────────────────────
+          Center(
+            child: Container(
+              width: 100,
+              height: 100,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              padding: const EdgeInsets.all(16),
+              child: Image.asset(
+                'assets/images/creova_logo.png', // replace with your logo path
+                fit: BoxFit.contain,
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+
                 // Heading
                 const Text(
                   'Join Creova',

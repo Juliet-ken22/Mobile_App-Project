@@ -3,13 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ── Theme Constants ──────────────────────────────────────────────────────────
-const _kBg = Color(0xFF1E1F29);
-const _kCardBg = Color(0xFF2C2E3E);
+const _kBg = Color(0xFF0D0E1A);
+const _kCardBg = Color(0xFF1A1B2E);
 const _kPurple = Color(0xFF5B4FE8);
 const _kPurpleLight = Color(0xFF7B6FF0);
 const _kTextMuted = Color(0xFF8B8FA8);
 
-// ── Public Data Models ───────────────────────────────────────────────────────
+// ── Data Models ───────────────────────────────────────────────────────────────
 class PlatformTile {
   final IconData icon;
   final Color color;
@@ -21,37 +21,54 @@ class PlatformTile {
   });
 }
 
-class FloatingIconData {
-  final IconData icon;
-  final Color color;
-  final double xAlignment; 
-  final double yAlignment;
-
-  const FloatingIconData({
-    required this.icon,
-    required this.color,
-    required this.xAlignment,
-    required this.yAlignment,
-  });
-}
-
-class OnboardingData {
-  final String tag;
+class OnboardingSlide {
   final String title;
   final String description;
   final List<PlatformTile> platforms;
-  final List<FloatingIconData> floatingIcons;
+  final IconData leftBadgeIcon;
+  final Color leftBadgeColor;
+  final IconData rightBadgeIcon;
+  final Color rightBadgeColor;
 
-  const OnboardingData({
-    required this.tag,
+  const OnboardingSlide({
     required this.title,
     required this.description,
     required this.platforms,
-    required this.floatingIcons,
+    required this.leftBadgeIcon,
+    required this.leftBadgeColor,
+    required this.rightBadgeIcon,
+    required this.rightBadgeColor,
   });
 }
 
-// ── Screen ───────────────────────────────────────────────────────────────────
+// ── Reusable Creova Logo Widget ─────────────────────────────────────────────
+class CreovaLogo extends StatelessWidget {
+  final double size;
+  const CreovaLogo({super.key, this.size = 36});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * 0.18),
+      decoration: BoxDecoration(
+        color: Colors.white, // White background
+        borderRadius: BorderRadius.circular(size * 0.25),
+      ),
+      child: Image.asset(
+        'assets/images/creova_logo.png',
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => const Icon(
+          Icons.hub_rounded,
+          color: Colors.black,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Screen ────────────────────────────────────────────────────────────────────
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key});
 
@@ -63,51 +80,66 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final PageController _pageController = PageController();
   int _currentPage = 0;
 
-  static const List<OnboardingData> _pages = [
-    OnboardingData(
-      tag: 'ALL-IN-ONE',
+  static const List<OnboardingSlide> _slides = [
+    OnboardingSlide(
       title: 'All-in-One Growth',
-      description: 'Manage all your social accounts\nfrom a single dashboard.',
+      description:
+          'Manage all your social accounts\nfrom a single dashboard.',
       platforms: [
-        PlatformTile(icon: Icons.star_rounded, color: Color(0xFF1877F2), label: 'Facebook'),
-        PlatformTile(icon: Icons.camera_alt_rounded, color: Color(0xFFE1306C), label: 'Instagram'),
+        PlatformTile(
+            icon: Icons.emoji_events_rounded,
+            color: Color(0xFF1877F2),
+            label: 'Facebook'),
+        PlatformTile(
+            icon: Icons.camera_alt_rounded,
+            color: Color(0xFFE1306C),
+            label: 'Instagram'),
         PlatformTile(icon: Icons.close_rounded, color: Colors.white, label: 'X'),
-        PlatformTile(icon: Icons.movie_filter_rounded, color: Colors.white, label: 'TikTok'),
+        PlatformTile(
+            icon: Icons.movie_filter_rounded, color: Colors.white, label: 'TikTok'),
       ],
-      floatingIcons: [
-        FloatingIconData(icon: Icons.trending_up_rounded, color: Color(0xFF5B4FE8), xAlignment: 0.8, yAlignment: -0.3),
-        FloatingIconData(icon: Icons.bar_chart_rounded, color: Color(0xFF5B4FE8), xAlignment: -0.8, yAlignment: 0.2),
-      ],
+      leftBadgeIcon: Icons.bar_chart_rounded,
+      leftBadgeColor: Color(0xFF5B4FE8),
+      rightBadgeIcon: Icons.trending_up_rounded,
+      rightBadgeColor: Color(0xFF5B4FE8),
     ),
-    OnboardingData(
-      tag: 'CREATE',
+    OnboardingSlide(
       title: 'Create & Schedule\nWith Ease',
-      description: 'Write once, publish everywhere.\nSchedule posts at the perfect time.',
+      description:
+          'Write once, publish everywhere.\nSchedule posts at the perfect time.',
       platforms: [
-        PlatformTile(icon: Icons.edit_rounded, color: Color(0xFF5B4FE8), label: 'Compose'),
-        PlatformTile(icon: Icons.schedule_rounded, color: Color(0xFF00B4D8), label: 'Schedule'),
-        PlatformTile(icon: Icons.image_rounded, color: Color(0xFFFF6B6B), label: 'Media'),
-        PlatformTile(icon: Icons.auto_awesome_rounded, color: Color(0xFFFFD166), label: 'AI'),
+        PlatformTile(
+            icon: Icons.edit_rounded, color: Color(0xFF5B4FE8), label: 'Compose'),
+        PlatformTile(
+            icon: Icons.schedule_rounded,
+            color: Color(0xFF00B4D8),
+            label: 'Schedule'),
+        PlatformTile(
+            icon: Icons.image_rounded, color: Color(0xFFFF6B6B), label: 'Media'),
+        PlatformTile(
+            icon: Icons.auto_awesome_rounded,
+            color: Color(0xFFFFD166),
+            label: 'AI'),
       ],
-      floatingIcons: [
-        FloatingIconData(icon: Icons.auto_awesome_rounded, color: Color(0xFFFFD166), xAlignment: 0.8, yAlignment: -0.3),
-        FloatingIconData(icon: Icons.check_circle_rounded, color: Color(0xFF06D6A0), xAlignment: -0.8, yAlignment: 0.2),
-      ],
+      leftBadgeIcon: Icons.bar_chart_rounded,
+      leftBadgeColor: Color(0xFF5B4FE8),
+      rightBadgeIcon: Icons.auto_awesome_rounded,
+      rightBadgeColor: Color(0xFFFFD166),
     ),
-    OnboardingData(
-      tag: 'ANALYTICS',
+    OnboardingSlide(
       title: 'Track Your\nGrowth Daily',
-      description: 'Monitor reach, engagement and\nperformance across all platforms.',
+      description:
+          'Monitor reach, engagement and\nperformance across all platforms.',
       platforms: [
         PlatformTile(icon: Icons.people_rounded, color: Color(0xFF1877F2), label: 'Reach'),
         PlatformTile(icon: Icons.favorite_rounded, color: Color(0xFFE1306C), label: 'Likes'),
         PlatformTile(icon: Icons.repeat_rounded, color: Color(0xFF00B4D8), label: 'Shares'),
         PlatformTile(icon: Icons.visibility_rounded, color: Color(0xFF5B4FE8), label: 'Views'),
       ],
-      floatingIcons: [
-        FloatingIconData(icon: Icons.trending_up_rounded, color: Color(0xFF06D6A0), xAlignment: 0.8, yAlignment: -0.3),
-        FloatingIconData(icon: Icons.insights_rounded, color: Color(0xFF5B4FE8), xAlignment: -0.8, yAlignment: 0.2),
-      ],
+      leftBadgeIcon: Icons.bar_chart_rounded,
+      leftBadgeColor: Color(0xFF5B4FE8),
+      rightBadgeIcon: Icons.insights_rounded,
+      rightBadgeColor: Color(0xFF06D6A0),
     ),
   ];
 
@@ -119,7 +151,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   void _nextPage() {
-    if (_currentPage < _pages.length - 1) {
+    if (_currentPage < _slides.length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 400),
         curve: Curves.easeInOut,
@@ -142,34 +174,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // ── Top bar ───────────────────────────────────────────────────
+            // ── Top logo bar ──────────────────────────────────────────────
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset(
-                    'assets/images/creova_logo.png',
-                    width: 28,
-                    height: 28,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: _kPurple,
-                        borderRadius: BorderRadius.circular(7),
-                      ),
-                      child: const Icon(Icons.hub_rounded,
-                          size: 16, color: Colors.white),
-                    ),
-                  ),
+                  // ✅ Reusable logo with white background
+                  const CreovaLogo(size: 36),
                   const SizedBox(width: 10),
                   const Text(
                     'Creova',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 17,
+                      fontSize: 18,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.3,
                     ),
@@ -178,13 +196,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
-            // ── Page content — Expanded prevents overflow ─────────────────
+            // ── PageView — Expanded so it fills all remaining space ────────
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
                 onPageChanged: (i) => setState(() => _currentPage = i),
-                itemCount: _pages.length,
-                itemBuilder: (_, i) => _OnboardingPage(data: _pages[i]),
+                itemCount: _slides.length,
+                itemBuilder: (_, i) => _SlidePage(slide: _slides[i]),
               ),
             ),
 
@@ -192,16 +210,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: List.generate(
-                _pages.length,
+                _slides.length,
                 (i) => AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: _currentPage == i ? 24 : 8,
+                  width: _currentPage == i ? 28 : 8,
                   height: 8,
                   decoration: BoxDecoration(
                     color: _currentPage == i
                         ? _kPurple
-                        : Colors.white.withValues(alpha: 0.2),
+                        : Colors.white.withOpacity(0.2),
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
@@ -210,12 +228,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
             const SizedBox(height: 20),
 
-            // ── Get Started button ────────────────────────────────────────
+            // ── Button ────────────────────────────────────────────────────
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: SizedBox(
                 width: double.infinity,
-                height: 54,
+                height: 56,
                 child: ElevatedButton(
                   onPressed: _nextPage,
                   style: ElevatedButton.styleFrom(
@@ -226,7 +244,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   child: Text(
-                    _currentPage == _pages.length - 1
+                    _currentPage == _slides.length - 1
                         ? 'Get Started'
                         : 'Next',
                     style: const TextStyle(
@@ -239,16 +257,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 14),
 
-            // ── Already have an account ───────────────────────────────────
+            // ── Log In link ───────────────────────────────────────────────
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
                   'Already have an account? ',
                   style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: Colors.white.withOpacity(0.45),
                     fontSize: 14,
                   ),
                 ),
@@ -266,7 +284,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ],
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -274,157 +292,229 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 }
 
-// ── Onboarding Page ──────────────────────────────────────────────────────────
-class _OnboardingPage extends StatelessWidget {
-  final OnboardingData data;
-  const _OnboardingPage({required this.data});
+// ── Slide Page ────────────────────────────────────────────────────────────────
+class _SlidePage extends StatelessWidget {
+  final OnboardingSlide slide;
+  const _SlidePage({required this.slide});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: LayoutBuilder(
-        // ✅ FIX: Use LayoutBuilder to determine exact space available
-        builder: (context, constraints) {
-          final availableHeight = constraints.maxHeight;
-          
-          // Phone takes 50% of height, Text takes 40%
-          final phoneHeight = availableHeight * 0.50;
-          final textHeight = availableHeight * 0.40;
+      child: Column(
+        children: [
+          // Phone mockup with floating badges — Expanded to use space
+          Expanded(
+            flex: 6,
+            child: Center(
+              child: _PhoneWithBadges(slide: slide),
+            ),
+          ),
 
-          return Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Phone Mockup - Fixed height based on percentage
-              SizedBox(
-                height: phoneHeight,
-                child: const Center(child: PhoneMockupWidget()),
-              ),
-
-              const SizedBox(height: 16),
-
-              // Text Section - Fixed height based on percentage
-              SizedBox(
-                height: textHeight,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      data.title,
-                      textAlign: TextAlign.center,
-                      maxLines: 3, // Prevent title from growing too big
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 24, 
-                        fontWeight: FontWeight.bold,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      data.description,
-                      textAlign: TextAlign.center,
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: _kTextMuted,
-                        fontSize: 13,
-                        height: 1.5,
-                      ),
-                    ),
-                  ],
+          // Text section — fixed, no overflow
+          Expanded(
+            flex: 4,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  slide.title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                    height: 1.2,
+                    letterSpacing: -0.3,
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+                const SizedBox(height: 12),
+                Text(
+                  slide.description,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: _kTextMuted,
+                    fontSize: 15,
+                    height: 1.6,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-// ── Phone Mockup ─────────────────────────────────────────────────────────────
-class PhoneMockupWidget extends StatelessWidget {
-  const PhoneMockupWidget({super.key});
+// ── Phone Mockup with Side Badges ─────────────────────────────────────────────
+class _PhoneWithBadges extends StatelessWidget {
+  final OnboardingSlide slide;
+  const _PhoneWithBadges({required this.slide});
 
   @override
   Widget build(BuildContext context) {
-    // We use a fixed width to ensure it looks like a phone, not a tablet
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 240),
-      child: AspectRatio(
-        aspectRatio: 0.73, 
-        child: Stack(
-          clipBehavior: Clip.none,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final maxH = constraints.maxHeight;
+        final phoneH = maxH.clamp(200.0, 320.0);
+        final phoneW = phoneH * 0.68;
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // LEFT badge
+            _SideBadge(icon: slide.leftBadgeIcon, color: slide.leftBadgeColor),
+            const SizedBox(width: 12),
             // Phone frame
-            Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: _kCardBg,
-                borderRadius: BorderRadius.circular(32),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.10),
-                  width: 2,
+            _PhoneFrame(
+              width: phoneW,
+              height: phoneH,
+              platforms: slide.platforms,
+            ),
+            const SizedBox(width: 12),
+            // RIGHT badge
+            _SideBadge(icon: slide.rightBadgeIcon, color: slide.rightBadgeColor),
+          ],
+        );
+      },
+    );
+  }
+}
+
+// ── Side Badge ────────────────────────────────────────────────────────────────
+class _SideBadge extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+  const _SideBadge({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withOpacity(0.3), width: 1),
+      ),
+      child: Icon(icon, color: color, size: 24),
+    );
+  }
+}
+
+// ── Phone Frame ───────────────────────────────────────────────────────────────
+class _PhoneFrame extends StatelessWidget {
+  final double width;
+  final double height;
+  final List<PlatformTile> platforms;
+  const _PhoneFrame({
+    required this.width,
+    required this.height,
+    required this.platforms,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final iconSize = (width * 0.27).clamp(44.0, 68.0);
+
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: _kCardBg,
+        borderRadius: BorderRadius.circular(32),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.08),
+          width: 2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: _kPurple.withOpacity(0.18),
+            blurRadius: 40,
+            spreadRadius: 4,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(30),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // Background image
+            Image.asset(
+              'assets/images/avatar.png',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF1A2535), Color(0xFF0D1520)],
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                  ),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: _kPurple.withValues(alpha: 0.12),
-                    blurRadius: 40,
-                    spreadRadius: 4,
-                  ),
-                ],
               ),
-              child: Column(
-                children: [
-                  const SizedBox(height: 14),
-                  // Notch
-                  Container(
-                    width: 50,
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  // 2×2 grid
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: const [
-                            IconPlaceholder(color: Color(0xFF1877F2)),
-                            IconPlaceholder(color: Color(0xFFE1306C)),
-                          ],
-                        ),
-                        const SizedBox(height: 14),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: const [
-                            IconPlaceholder(color: Colors.white),
-                            IconPlaceholder(color: Colors.white),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Spacer(),
-                  // Home bar
-                  Container(
-                    width: 44,
-                    height: 4,
-                    margin: const EdgeInsets.only(bottom: 12),
-                    decoration: BoxDecoration(
-                      color: _kPurple.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ],
+            ),
+            // Dark overlay so icons are visible over image
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.black.withOpacity(0.15),
+                    Colors.black.withOpacity(0.45),
+                  ],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
               ),
+            ),
+            Column(
+              children: [
+                const SizedBox(height: 14),
+                Container(
+                  width: 48,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.25),
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                const Spacer(),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: width * 0.08),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _AppIcon(tile: platforms[0], size: iconSize),
+                          _AppIcon(tile: platforms[1], size: iconSize),
+                        ],
+                      ),
+                      SizedBox(height: height * 0.04),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _AppIcon(tile: platforms[2], size: iconSize),
+                          _AppIcon(tile: platforms[3], size: iconSize),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                const Spacer(),
+                Container(
+                  width: 44,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 14),
+                  decoration: BoxDecoration(
+                    color: _kPurple.withOpacity(0.6),
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -433,25 +523,24 @@ class PhoneMockupWidget extends StatelessWidget {
   }
 }
 
-// Helper for static icons since we removed data access from widget
-class IconPlaceholder extends StatelessWidget {
-  final Color color;
-  const IconPlaceholder({super.key, required this.color});
+// ── App Icon ──────────────────────────────────────────────────────────────────
+class _AppIcon extends StatelessWidget {
+  final PlatformTile tile;
+  final double size;
+  const _AppIcon({required this.tile, required this.size});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 64,
-      height: 64,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: color.withValues(alpha: 0.22),
-          width: 1,
-        ),
+        color: tile.color == Colors.white
+            ? Colors.black.withOpacity(0.85)
+            : tile.color.withOpacity(0.90),
+        borderRadius: BorderRadius.circular(size * 0.22),
       ),
-      child: Icon(Icons.apps, color: color, size: 28),
+      child: Icon(tile.icon, color: Colors.white, size: size * 0.46),
     );
   }
 }
