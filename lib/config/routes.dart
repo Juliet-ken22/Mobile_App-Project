@@ -5,9 +5,9 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
 import '../features/dashboard/screens/dashboard_screen.dart';
 import '../features/posts/screens/create_post_screen.dart';
+import '../features/subscription/screens/subscription_screen.dart';
 
 final GoRouter router = GoRouter(
-  // App now starts at splash
   initialLocation: '/splash',
   routes: [
     GoRoute(
@@ -18,6 +18,12 @@ final GoRouter router = GoRouter(
       path: '/onboarding',
       builder: (context, state) => const OnboardingScreen(),
     ),
+    // '/login' is used by splash_screen.dart on returning users
+    GoRoute(
+      path: '/login',
+      builder: (context, state) => const LoginScreen(),
+    ),
+    // '/' kept as alias so any legacy go('/') calls still work
     GoRoute(
       path: '/',
       builder: (context, state) => const LoginScreen(),
@@ -34,5 +40,9 @@ final GoRouter router = GoRouter(
       path: '/create-post',
       builder: (context, state) => const CreatePostScreen(),
     ),
+    GoRoute(
+     path: '/subscription',
+     builder: (context, state) => const SubscriptionScreen(),
+),
   ],
 );
